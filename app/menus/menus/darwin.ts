@@ -12,7 +12,7 @@ const darwinMenu = (
     label: `${app.name}`,
     submenu: [
       {
-        label: 'About Hyper',
+        label: 'About Blackbox CLI',
         click() {
           showAbout();
         }

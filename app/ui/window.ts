@@ -40,12 +40,12 @@ export function newWindow(
     minHeight: 190,
     backgroundColor: toElectronBackgroundColor(cfg.backgroundColor || '#000'),
     titleBarStyle: 'hiddenInset',
-    title: 'Hyper.app',
+    title: 'Blackbox CLI',
     // we want to go frameless on Windows and Linux
     frame: process.platform === 'darwin',
     transparent: process.platform === 'darwin',
     icon,
-    show: Boolean(process.env.HYPER_DEBUG || process.env.HYPERTERM_DEBUG || isDev),
+    show: Boolean(process.env.BLACKBOX_DEBUG || process.env.HYPER_DEBUG || process.env.HYPERTERM_DEBUG || isDev),
     acceptFirstMouse: true,
     webPreferences: {
       nodeIntegration: true,
@@ -60,6 +60,7 @@ export function newWindow(
 
   // Enable remote module on this window
   remoteEnable(window.webContents);
+
 
   window.uid = classOpts.uid;
 
@@ -202,6 +203,10 @@ export function newWindow(
       rpc.emit('session exit', {uid: options.uid});
       unsetRendererType(options.uid);
       sessions.delete(options.uid);
+      // Auto-close window when all sessions are gone (Blackbox CLI mode)
+      if (sessions.size === 0) {
+        window.close();
+      }
     });
   });
 

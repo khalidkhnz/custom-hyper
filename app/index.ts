@@ -1,13 +1,13 @@
 // eslint-disable-next-line import/order
 import {cfgPath} from './config/paths';
 
-// Print diagnostic information for a few arguments instead of running Hyper.
+// Print diagnostic information for a few arguments instead of running Blackbox CLI.
 if (['--help', '-v', '--version'].includes(process.argv[1])) {
   // eslint-disable-next-line @typescript-eslint/no-var-requires
   const {version} = require('./package');
-  console.log(`Hyper version ${version}`);
-  console.log('Hyper does not accept any command line arguments. Please modify the config file instead.');
-  console.log(`Hyper configuration file located at: ${cfgPath}`);
+  console.log(`Blackbox CLI version ${version}`);
+  console.log('Blackbox CLI does not accept any command line arguments. Please modify the config file instead.');
+  console.log(`Blackbox CLI configuration file located at: ${cfgPath}`);
   process.exit();
 }
 
@@ -91,6 +91,9 @@ async function installDevExtensions(isDev_: boolean) {
 // eslint-disable-next-line @typescript-eslint/no-misused-promises
 app.on('ready', () =>
   installDevExtensions(isDev)
+    .catch((err) => {
+      console.error('Error while loading devtools extensions', err);
+    })
     .then(() => {
       function createWindow(
         fn?: (win: BrowserWindow) => void,
@@ -168,9 +171,7 @@ app.on('ready', () =>
       });
 
       app.on('window-all-closed', () => {
-        if (process.platform !== 'darwin') {
-          app.quit();
-        }
+        app.quit();
       });
 
       const makeMenu = () => {
@@ -199,17 +200,14 @@ app.on('ready', () =>
       if (!isDev) {
         // check if should be set/removed as default ssh protocol client
         if (config.getConfig().defaultSSHApp && !app.isDefaultProtocolClient('ssh')) {
-          console.log('Setting Hyper as default client for ssh:// protocol');
+          console.log('Setting Blackbox CLI as default client for ssh:// protocol');
           app.setAsDefaultProtocolClient('ssh');
         } else if (!config.getConfig().defaultSSHApp && app.isDefaultProtocolClient('ssh')) {
-          console.log('Removing Hyper from default client for ssh:// protocol');
+          console.log('Removing Blackbox CLI from default client for ssh:// protocol');
           app.removeAsDefaultProtocolClient('ssh');
         }
         void installCLI(false);
       }
-    })
-    .catch((err) => {
-      console.error('Error while loading devtools extensions', err);
     })
 );
 

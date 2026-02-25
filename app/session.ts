@@ -1,17 +1,14 @@
 import {EventEmitter} from 'events';
-import {dirname} from 'path';
+import {dirname, join} from 'path';
 import {StringDecoder} from 'string_decoder';
 
-import defaultShell from 'default-shell';
+import {app} from 'electron';
 import type {IPty, IWindowsPtyForkOptions, spawn as npSpawn} from 'node-pty';
 import osLocale from 'os-locale';
-import shellEnv from 'shell-env';
 
 import * as config from './config';
-import {cliScriptPath} from './config/paths';
 import {productName, version} from './package.json';
 import {getDecoratedEnv} from './plugins';
-import {getFallBackShellConfig} from './utils/shell-fallback';
 
 const createNodePtyError = () =>
   new Error(
@@ -110,18 +107,27 @@ export default class Session extends EventEmitter {
     this.init(options);
   }
 
-  init({uid, rows, cols, cwd, shell: _shell, shellArgs: _shellArgs, profile}: SessionOptions) {
+  init({uid, rows, cols, cwd, profile}: SessionOptions) {
     this.profile = profile;
     const envFromConfig = config.getProfileConfig(profile).env || {};
-    const defaultShellArgs = ['--login'];
 
-    const shell = _shell || defaultShell;
-    const shellArgs = _shellArgs || defaultShellArgs;
+    // Resolve the Blackbox CLI entry point from the app's node_modules
+    const appPath = app.getAppPath();
+    const blackboxCliEntry = join(appPath, 'node_modules', '@blackbox_ai', 'blackbox-cli', 'dist', 'index.js');
 
-    const cleanEnv =
-      process.env['APPIMAGE'] && process.env['APPDIR'] ? shellEnv.sync(_shell || defaultShell) : process.env;
+    // Use system Node.js to run the CLI (Electron 22's Node 16 is too old for modern packages)
+    let shell: string;
+    try {
+      shell = require('child_process').execSync('which node', {encoding: 'utf8'}).trim();
+    } catch {
+      const commonPaths = ['/usr/local/bin/node', '/opt/homebrew/bin/node', '/usr/bin/node'];
+      const found = commonPaths.find((p) => require('fs').existsSync(p));
+      shell = found || process.execPath;
+    }
+    const shellArgs = [blackboxCliEntry];
+
     const baseEnv: Record<string, string> = {
-      ...cleanEnv,
+      ...process.env as Record<string, string>,
       LANG: `${osLocale.sync().replace(/-/, '_')}.UTF-8`,
       TERM: 'xterm-256color',
       COLORTERM: 'truecolor',
@@ -129,17 +135,9 @@ export default class Session extends EventEmitter {
       TERM_PROGRAM_VERSION: version,
       ...envFromConfig
     };
-    // path to AppImage mount point is added to PATH environment variable automatically
-    // which conflicts with the cli
-    if (baseEnv['APPIMAGE'] && baseEnv['APPDIR']) {
-      baseEnv['PATH'] = [dirname(cliScriptPath)]
-        .concat((baseEnv['PATH'] || '').split(':').filter((val) => !val.startsWith(baseEnv['APPDIR'])))
-        .join(':');
-    }
 
     // Electron has a default value for process.env.GOOGLE_API_KEY
     // We don't want to leak this to the shell
-    // See https://github.com/vercel/hyper/issues/696
     if (baseEnv.GOOGLE_API_KEY && process.env.GOOGLE_API_KEY === baseEnv.GOOGLE_API_KEY) {
       delete baseEnv.GOOGLE_API_KEY;
     }
@@ -179,42 +177,10 @@ export default class Session extends EventEmitter {
       this.emit('data', data);
     });
 
-    this.pty.onExit((e) => {
+    this.pty.onExit(() => {
       if (!this.ended) {
-        // fall back to default shell config if the shell exits within 1 sec with non zero exit code
-        // this will inform users in case there are errors in the config instead of instant exit
-        const runDuration = new Date().getTime() - this.initTimestamp;
-        if (e.exitCode > 0 && runDuration < 1000) {
-          const fallBackShellConfig = getFallBackShellConfig(shell, shellArgs, defaultShell, defaultShellArgs);
-          if (fallBackShellConfig) {
-            const msg = `
-shell exited in ${runDuration} ms with exit code ${e.exitCode}
-please check the shell config: ${JSON.stringify({shell, shellArgs}, undefined, 2)}
-using fallback shell config: ${JSON.stringify(fallBackShellConfig, undefined, 2)}
-`;
-            console.warn(msg);
-            this.batcher?.write(msg.replace(/\n/g, '\r\n'));
-            this.init({
-              uid,
-              rows,
-              cols,
-              cwd,
-              shell: fallBackShellConfig.shell,
-              shellArgs: fallBackShellConfig.shellArgs,
-              profile
-            });
-          } else {
-            const msg = `
-shell exited in ${runDuration} ms with exit code ${e.exitCode}
-No fallback available, please check the shell config.
-`;
-            console.warn(msg);
-            this.batcher?.write(msg.replace(/\n/g, '\r\n'));
-          }
-        } else {
-          this.ended = true;
-          this.emit('exit');
-        }
+        this.ended = true;
+        this.emit('exit');
       }
     });
 

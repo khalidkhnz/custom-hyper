@@ -116,7 +116,7 @@ function updatePlugins({force = false} = {}) {
       notify('Error updating plugins.', err, {error: err});
     } else {
       // flag successful plugin update
-      cache.set('hyper.plugins', id_);
+      cache.set('blackbox.plugins', id_);
 
       // cache paths
       paths = getPaths();
@@ -130,8 +130,8 @@ function updatePlugins({force = false} = {}) {
       const loaded = modules.length;
       const total = paths.plugins.length + paths.localPlugins.length;
       const pluginVersions = JSON.stringify(getPluginVersions());
-      const changed = cache.get('hyper.plugin-versions') !== pluginVersions && loaded === total;
-      cache.set('hyper.plugin-versions', pluginVersions);
+      const changed = cache.get('blackbox.plugin-versions') !== pluginVersions && loaded === total;
+      cache.set('blackbox.plugin-versions', pluginVersions);
 
       // notify watchers
       watchers.forEach((fn) => {
@@ -188,7 +188,7 @@ export const getLoadedPluginVersions = () => {
 // we schedule the initial plugins update
 // a bit after the user launches the terminal
 // to prevent slowness
-if (cache.get('hyper.plugins') !== id || process.env.HYPER_FORCE_UPDATE) {
+if (cache.get('blackbox.plugins') !== id || process.env.HYPER_FORCE_UPDATE) {
   // install immediately if the user changed plugins
   console.log('plugins have changed / not init, scheduling plugins installation');
   setTimeout(() => {
@@ -207,13 +207,13 @@ if (cache.get('hyper.plugins') !== id || process.env.HYPER_FORCE_UPDATE) {
 function syncPackageJSON() {
   const dependencies = toDependencies(plugins);
   const pkg = {
-    name: 'hyper-plugins',
-    description: 'Auto-generated from `hyper.json`!',
+    name: 'blackbox-cli-plugins',
+    description: 'Auto-generated from `blackbox-cli.json`!',
     private: true,
     version: '0.0.1',
-    repository: 'vercel/hyper',
+    repository: 'nicepkg/blackbox-cli',
     license: 'MIT',
-    homepage: 'https://hyper.is',
+    homepage: 'https://www.blackbox.ai',
     dependencies
   };
 
@@ -287,7 +287,7 @@ function requirePlugins(): any[] {
       mod = require(path_);
       const exposed = mod && Object.keys(mod).some((key) => availableExtensions.has(key));
       if (!exposed) {
-        notify('Plugin error!', `${`Plugin "${basename(path_)}" does not expose any `}Hyper extension API methods`);
+        notify('Plugin error!', `${`Plugin "${basename(path_)}" does not expose any `}Blackbox CLI extension API methods`);
         return;
       }
 

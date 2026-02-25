@@ -158,7 +158,7 @@
                     "type": "string"
                 },
                 "disableLigatures": {
-                    "description": "if `false` Hyper will use ligatures provided by some fonts",
+                    "description": "if `false` Blackbox CLI will use ligatures provided by some fonts",
                     "type": "boolean"
                 },
                 "env": {
@@ -318,7 +318,7 @@
                 {
                     "properties": {
                         "autoUpdatePlugins": {
-                            "description": "if `true` (default), Hyper will update plugins every 5 hours\nyou can also set it to a custom time e.g. `1d` or `2h`",
+                            "description": "if `true` (default), Blackbox CLI will update plugins every 5 hours\nyou can also set it to a custom time e.g. `1d` or `2h`",
                             "type": [
                                 "string",
                                 "boolean"
@@ -485,7 +485,7 @@
                             "type": "string"
                         },
                         "disableLigatures": {
-                            "description": "if `false` Hyper will use ligatures provided by some fonts",
+                            "description": "if `false` Blackbox CLI will use ligatures provided by some fonts",
                             "type": "boolean"
                         },
                         "env": {

@@ -12,17 +12,17 @@ const registryUrl = registryUrlModule();
 // If the user defines XDG_CONFIG_HOME they definitely want their config there,
 // otherwise use the home directory in linux/mac and userdata in windows
 const applicationDirectory = process.env.XDG_CONFIG_HOME
-  ? path.join(process.env.XDG_CONFIG_HOME, 'Hyper')
+  ? path.join(process.env.XDG_CONFIG_HOME, 'Blackbox CLI')
   : process.platform === 'win32'
-    ? path.join(process.env.APPDATA!, 'Hyper')
-    : path.join(os.homedir(), '.config', 'Hyper');
+    ? path.join(process.env.APPDATA!, 'Blackbox CLI')
+    : path.join(os.homedir(), '.config', 'Blackbox CLI');
 
-const devConfigFileName = path.join(__dirname, `../hyper.json`);
+const devConfigFileName = path.join(__dirname, `../blackbox-cli.json`);
 
 const fileName =
   process.env.NODE_ENV !== 'production' && fs.existsSync(devConfigFileName)
     ? devConfigFileName
-    : path.join(applicationDirectory, 'hyper.json');
+    : path.join(applicationDirectory, 'blackbox-cli.json');
 
 /**
  * We need to make sure the file reading and parsing is lazy so that failure to

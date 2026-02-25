@@ -142,7 +142,7 @@ export const _write = (path: string, data: string) => {
   writeFileSync(path, format, 'utf8');
 };
 
-// Migrate Hyper3 config to Hyper4 but only if the user hasn't manually
+// Migrate Hyper3 config to Blackbox CLI but only if the user hasn't manually
 // touched the new config and if the old config is not a symlink
 export const migrateHyper3Config = () => {
   copy(schemaPath, resolve(cfgDir, schemaFile), (err) => {
@@ -179,12 +179,12 @@ export const migrateHyper3Config = () => {
   } catch (e) {
     console.error(e);
     notify(
-      'Hyper 4',
-      `Failed to migrate your config from Hyper 3.\nDefault config will be created instead at ${cfgPath}`
+      'Blackbox CLI',
+      `Failed to migrate your config from Hyper 3 (legacy).\nDefault config will be created instead at ${cfgPath}`
     );
     newCfgData = defaultCfgData;
   }
   _write(cfgPath, JSON.stringify(newCfgData, null, 2));
 
-  notify('Hyper 4', `Settings location and format has changed to ${cfgPath}`);
+  notify('Blackbox CLI', `Settings location and format has changed to ${cfgPath}`);
 };

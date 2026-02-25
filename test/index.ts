@@ -18,11 +18,11 @@ test.before(async () => {
       break;
 
     case 'darwin':
-      pathToBinary = path.join(__dirname, '../dist/mac/Hyper.app/Contents/MacOS/Hyper');
+      pathToBinary = path.join(__dirname, '../dist/mac/Blackbox CLI.app/Contents/MacOS/Blackbox CLI');
       break;
 
     case 'win32':
-      pathToBinary = path.join(__dirname, '../dist/win-unpacked/Hyper.exe');
+      pathToBinary = path.join(__dirname, '../dist/win-unpacked/Blackbox CLI.exe');
       break;
 
     default:

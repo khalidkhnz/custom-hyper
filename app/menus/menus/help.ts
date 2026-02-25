@@ -13,7 +13,7 @@ const helpMenu = (commands: Record<string, string>, showAbout: () => void): Menu
     {
       label: `${app.name} Website`,
       click() {
-        void shell.openExternal('https://hyper.is');
+        void shell.openExternal('https://www.blackbox.ai');
       }
     },
     {
@@ -26,14 +26,14 @@ const helpMenu = (commands: Record<string, string>, showAbout: () => void): Menu
   If not, please try and fulfil these first.
 -->
 <!-- 👉 Checked checkbox should look like this: [x] -->
-- [ ] Your Hyper.app version is **${version}**. Please verify you're using the [latest](https://github.com/vercel/hyper/releases/latest) Hyper.app version
-- [ ] I have searched the [issues](https://github.com/vercel/hyper/issues) of this repo and believe that this is not a duplicate
+- [ ] Your Blackbox CLI version is **${version}**. Please verify you're using the [latest](https://github.com/nicepkg/blackbox-cli/releases/latest) Blackbox CLI version
+- [ ] I have searched the [issues](https://github.com/nicepkg/blackbox-cli/issues) of this repo and believe that this is not a duplicate
 ---
 - **Any relevant information from devtools?** _(CMD+OPTION+I on macOS, CTRL+SHIFT+I elsewhere)_:
 <!-- 👉 Replace with info if applicable, or N/A -->
 
-- **Is the issue reproducible in vanilla Hyper.app?**
-<!-- 👉 Replace with info if applicable, or Is Vanilla. (Vanilla means Hyper.app without any add-ons or extras. Straight out of the box.) -->
+- **Is the issue reproducible in vanilla Blackbox CLI?**
+<!-- 👉 Replace with info if applicable, or Is Vanilla. (Vanilla means Blackbox CLI without any add-ons or extras. Straight out of the box.) -->
 
 ## Issue
 <!-- 👉 Now feel free to write your issue, but please be descriptive! Thanks again 🙌 ❤️ -->
@@ -43,12 +43,12 @@ const helpMenu = (commands: Record<string, string>, showAbout: () => void): Menu
 
 
 ---
-<!-- hyper.json config -->
+<!-- blackbox-cli.json config -->
 - **${app.name} version**: ${env.TERM_PROGRAM_VERSION} "${app.getVersion()}"
 - **OS ARCH VERSION:** ${platform} ${arch} ${release()}
 - **Electron:** ${versions.electron}  **LANG:** ${env.LANG}
 - **SHELL:** ${env.SHELL}   **TERM:** ${env.TERM}
-<details><summary><strong>hyper.json contents</strong></summary>
+<details><summary><strong>blackbox-cli.json contents</strong></summary>
 
 \`\`\`json
 ${JSON.stringify(getConfig(), null, 2)}
@@ -61,11 +61,11 @@ ${JSON.stringify(getPlugins(), null, 2)}
 \`\`\`
 </details>`;
 
-        const issueURL = `https://github.com/vercel/hyper/issues/new?body=${encodeURIComponent(body)}`;
+        const issueURL = `https://github.com/nicepkg/blackbox-cli/issues/new?body=${encodeURIComponent(body)}`;
         const copyAndSend = () => {
           clipboard.writeText(body);
           void shell.openExternal(
-            `https://github.com/vercel/hyper/issues/new?body=${encodeURIComponent(
+            `https://github.com/nicepkg/blackbox-cli/issues/new?body=${encodeURIComponent(
               '<!-- We have written the needed data into your clipboard because it was too large to send. ' +
                 'Please paste. -->\n'
             )}`
@@ -98,7 +98,7 @@ ${JSON.stringify(getPlugins(), null, 2)}
     submenu.push(
       {type: 'separator'},
       {
-        label: 'About Hyper',
+        label: 'About Blackbox CLI',
         click() {
           showAbout();
         }

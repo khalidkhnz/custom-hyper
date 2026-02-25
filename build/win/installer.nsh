@@ -1,21 +1,21 @@
 !macro customInstall
-  WriteRegStr HKCU "Software\Classes\Directory\Background\shell\Hyper" "" "Open &Hyper here"
-  WriteRegStr HKCU "Software\Classes\Directory\Background\shell\Hyper" "Icon" `"$appExe"`
-  WriteRegStr HKCU "Software\Classes\Directory\Background\shell\Hyper\command" "" `"$appExe" "%V"`
+  WriteRegStr HKCU "Software\Classes\Directory\Background\shell\Blackbox" "" "Open &Blackbox CLI here"
+  WriteRegStr HKCU "Software\Classes\Directory\Background\shell\Blackbox" "Icon" `"$appExe"`
+  WriteRegStr HKCU "Software\Classes\Directory\Background\shell\Blackbox\command" "" `"$appExe" "%V"`
 
-  WriteRegStr HKCU "Software\Classes\Directory\shell\Hyper" "" "Open &Hyper here"
-  WriteRegStr HKCU "Software\Classes\Directory\shell\Hyper" "Icon" `"$appExe"`
-  WriteRegStr HKCU "Software\Classes\Directory\shell\Hyper\command" "" `"$appExe" "%V"`
+  WriteRegStr HKCU "Software\Classes\Directory\shell\Blackbox" "" "Open &Blackbox CLI here"
+  WriteRegStr HKCU "Software\Classes\Directory\shell\Blackbox" "Icon" `"$appExe"`
+  WriteRegStr HKCU "Software\Classes\Directory\shell\Blackbox\command" "" `"$appExe" "%V"`
 
-  WriteRegStr HKCU "Software\Classes\Drive\shell\Hyper" "" "Open &Hyper here"
-  WriteRegStr HKCU "Software\Classes\Drive\shell\Hyper" "Icon" `"$appExe"`
-  WriteRegStr HKCU "Software\Classes\Drive\shell\Hyper\command" "" `"$appExe" "%V"`
+  WriteRegStr HKCU "Software\Classes\Drive\shell\Blackbox" "" "Open &Blackbox CLI here"
+  WriteRegStr HKCU "Software\Classes\Drive\shell\Blackbox" "Icon" `"$appExe"`
+  WriteRegStr HKCU "Software\Classes\Drive\shell\Blackbox\command" "" `"$appExe" "%V"`
 !macroend
 
 !macro customUnInstall
-  DeleteRegKey HKCU "Software\Classes\Directory\Background\shell\Hyper"
-  DeleteRegKey HKCU "Software\Classes\Directory\shell\Hyper"
-  DeleteRegKey HKCU "Software\Classes\Drive\shell\Hyper"
+  DeleteRegKey HKCU "Software\Classes\Directory\Background\shell\Blackbox"
+  DeleteRegKey HKCU "Software\Classes\Directory\shell\Blackbox"
+  DeleteRegKey HKCU "Software\Classes\Drive\shell\Blackbox"
 !macroend
 
 !macro customInstallMode
@@ -23,6 +23,6 @@
 !macroend
 
 !macro customInit
-  IfFileExists $LOCALAPPDATA\Hyper\Update.exe 0 +2
-  nsExec::Exec '"$LOCALAPPDATA\Hyper\Update.exe" --uninstall -s'
+  IfFileExists $LOCALAPPDATA\Blackbox\Update.exe 0 +2
+  nsExec::Exec '"$LOCALAPPDATA\Blackbox\Update.exe" --uninstall -s'
 !macroend
