@@ -1,8 +1,9 @@
 import {EventEmitter} from 'events';
-import {dirname, join} from 'path';
+import {join} from 'path';
 import {StringDecoder} from 'string_decoder';
 
 import {app} from 'electron';
+
 import type {IPty, IWindowsPtyForkOptions, spawn as npSpawn} from 'node-pty';
 import osLocale from 'os-locale';
 
@@ -118,16 +119,18 @@ export default class Session extends EventEmitter {
     // Use system Node.js to run the CLI (Electron 22's Node 16 is too old for modern packages)
     let shell: string;
     try {
+      // eslint-disable-next-line @typescript-eslint/no-unsafe-call, @typescript-eslint/no-var-requires
       shell = require('child_process').execSync('which node', {encoding: 'utf8'}).trim();
     } catch {
       const commonPaths = ['/usr/local/bin/node', '/opt/homebrew/bin/node', '/usr/bin/node'];
+      // eslint-disable-next-line @typescript-eslint/no-unsafe-call, @typescript-eslint/no-var-requires
       const found = commonPaths.find((p) => require('fs').existsSync(p));
       shell = found || process.execPath;
     }
     const shellArgs = [blackboxCliEntry];
 
     const baseEnv: Record<string, string> = {
-      ...process.env as Record<string, string>,
+      ...(process.env as Record<string, string>),
       LANG: `${osLocale.sync().replace(/-/, '_')}.UTF-8`,
       TERM: 'xterm-256color',
       COLORTERM: 'truecolor',
