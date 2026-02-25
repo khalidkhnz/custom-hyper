@@ -61,7 +61,6 @@ export function newWindow(
   // Enable remote module on this window
   remoteEnable(window.webContents);
 
-
   window.uid = classOpts.uid;
 
   app.plugins.onWindowClass(window);
