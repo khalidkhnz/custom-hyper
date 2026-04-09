@@ -13,7 +13,7 @@
     "postinstall": "npx patch-package"
   },
   "dependencies": {
-    "@babel/parser": "7.24.4",
+    "@babel/parser": "7.29.2",
     "@blackbox_ai/blackbox-cli": "1.0.2",
     "@electron/remote": "2.1.2",
     "ast-types": "^0.16.1",
